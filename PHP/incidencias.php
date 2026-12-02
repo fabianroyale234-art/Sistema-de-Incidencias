@@ -41,6 +41,13 @@ function procesarIncidencias($conexion, $accion, $datos) {
         $conexion->commit();
         responder(201, 'Incidencia registrada correctamente.', ['id' => $id]);
     }
+    if ($accion === 'estadisticas') {
+        $total = (int) $conexion->query('SELECT COUNT(*) FROM incidencias')->fetchColumn();
+        $estados = $conexion->query('SELECT estado, COUNT(*) AS cantidad FROM incidencias GROUP BY estado')->fetchAll();
+        $tipos = $conexion->query('SELECT tipo, COUNT(*) AS cantidad FROM incidencias GROUP BY tipo ORDER BY cantidad DESC, tipo')->fetchAll();
+        $recientes = $conexion->query("SELECT i.id, i.fecha, i.tipo, i.lugar, i.estado, r.nombre AS responsable FROM incidencias i LEFT JOIN responsables r ON i.responsable_id = r.id ORDER BY i.id DESC LIMIT 8")->fetchAll();
+        responder(200, 'Estadísticas consultadas.', ['total' => $total, 'estados' => $estados, 'tipos' => $tipos, 'recientes' => $recientes]);
+    }
     $sql = 'SELECT i.*, r.nombre AS responsable FROM incidencias i LEFT JOIN responsables r ON i.responsable_id = r.id';
     if ($accion === 'listar') {
         $buscar = texto($_GET, 'buscar');
