@@ -4,7 +4,7 @@ let vistaActual = 'flujo';
 let modo = 'registro';
 let incidencias = [];
 let carga = 0;
-const nombres = {flujo: 'Flujo principal del sistema', registro: 'Registrar incidencia', consulta: 'Consultar incidencia', asignar: 'Asignar responsable', estado: 'Actualizar estado', historial: 'Consultar historial', solucion: 'Registrar solución', cerrar: 'Cerrar incidencia', tiempo: 'Consultar tiempo de atención', confirmacion: 'Confirmación'};
+const nombres = {flujo: 'Flujo principal del sistema', registro: 'Registrar incidencia', consulta: 'Consultar incidencia', asignar: 'Asignar responsable', estado: 'Actualizar estado', historial: 'Consultar historial', solucion: 'Registrar solución', cerrar: 'Cerrar incidencia', tiempo: 'Consultar tiempo de atención', estadisticas: 'Dashboard y reportes', confirmacion: 'Confirmación'};
 
 function estadoApi(texto, clase, detalle) {
     elemento('conexion').textContent = texto;
@@ -65,6 +65,8 @@ function abrir(vista, conservarBusqueda = false) {
     if (vista === 'consulta') {
         if (!conservarBusqueda && elemento('formBuscar')) elemento('formBuscar').reset();
         cargarLista();
+    } else if (vista === 'estadisticas') {
+        cargarEstadisticas();
     } else if (elemento('elegir-' + vista)) {
         cargarModulo(vista);
     }
@@ -104,6 +106,65 @@ formulario.onsubmit = async function(evento) {
         mensaje('mensajeRegistro', error.message, true);
     } finally { boton.disabled = false; }
 };
+
+async function cargarEstadisticas() {
+    mensaje('mensajeDashboard', 'Actualizando indicadores...');
+    try {
+        const resultado = await api('estadisticas');
+        const datos = resultado.datos;
+        const porEstado = Object.fromEntries(datos.estados.map(x => [x.estado, Number(x.cantidad)]));
+        const total = Number(datos.total);
+        const pendientes = porEstado['Pendiente'] || 0;
+        const atencion = porEstado['En atención'] || 0;
+        const finalizadas = (porEstado['Resuelta'] || 0) + (porEstado['Cerrada'] || 0);
+        poner('totalDashboard', total);
+        poner('pendientesDashboard', pendientes);
+        poner('atencionDashboard', atencion);
+        poner('resueltasDashboard', finalizadas);
+        poner('totalDonut', total);
+        const colores = {'Pendiente':'#f59e0b','En atención':'#3b82f6','Resuelta':'#10b981','Cerrada':'#64748b'};
+        const estados = ['Pendiente','En atención','Resuelta','Cerrada'];
+        let grados = 0;
+        const segmentos = [];
+        const leyenda = elemento('leyendaEstados');
+        leyenda.textContent = '';
+        for (const estado of estados) {
+            const cantidad = porEstado[estado] || 0;
+            const tramo = total ? cantidad / total * 360 : 0;
+            segmentos.push(colores[estado] + ' ' + grados + 'deg ' + (grados + tramo) + 'deg');
+            grados += tramo;
+            const item = document.createElement('div'); item.className = 'leyenda-item';
+            const punto = document.createElement('span'); punto.className = 'leyenda-punto'; punto.style.background = colores[estado];
+            const nombre = document.createElement('span'); nombre.textContent = estado;
+            const valor = document.createElement('strong'); valor.textContent = cantidad;
+            item.append(punto, nombre, valor); leyenda.appendChild(item);
+        }
+        elemento('graficoEstados').style.background = total ? 'conic-gradient(' + segmentos.join(',') + ')' : '#e2e8f0';
+        const barras = elemento('graficoTipos'); barras.textContent = '';
+        const maximo = Math.max(1, ...datos.tipos.map(x => Number(x.cantidad)));
+        for (const tipo of datos.tipos) {
+            const cantidad = Number(tipo.cantidad);
+            const fila = document.createElement('div'); fila.className = 'barra-fila';
+            const rotulo = document.createElement('div'); rotulo.className = 'barra-rotulo';
+            const nombre = document.createElement('span'); nombre.textContent = tipo.tipo;
+            const numero = document.createElement('strong'); numero.textContent = cantidad;
+            rotulo.append(nombre, numero);
+            const pista = document.createElement('div'); pista.className = 'barra-pista';
+            const relleno = document.createElement('span'); relleno.className = 'barra-relleno'; relleno.style.width = (cantidad / maximo * 100) + '%';
+            pista.appendChild(relleno); fila.append(rotulo, pista); barras.appendChild(fila);
+        }
+        const tabla = elemento('filasDashboard'); tabla.textContent = '';
+        for (const incidencia of datos.recientes) {
+            const fila = tabla.insertRow();
+            for (const valor of [codigo(incidencia.id), incidencia.fecha, incidencia.tipo, incidencia.lugar, incidencia.responsable || 'Sin asignar']) fila.insertCell().textContent = valor;
+            const celda = fila.insertCell(); const etiqueta = document.createElement('span');
+            etiqueta.className = 'estado ' + ({'Pendiente':'pendiente','En atención':'atencion','Resuelta':'resuelta'}[incidencia.estado] || '');
+            etiqueta.textContent = incidencia.estado; celda.appendChild(etiqueta);
+        }
+        mensaje('mensajeDashboard', '');
+    } catch (error) { mensaje('mensajeDashboard', error.message, true); }
+}
+elemento('actualizarDashboard').onclick = cargarEstadisticas;
 
 async function contador() {
     try {

@@ -65,6 +65,8 @@
 <button class="nav" data-vista="tiempo">
        Consultar tiempo de atención
       </button>
+<p class="etiqueta-menu">ANÁLISIS</p>
+<button class="nav" data-vista="estadisticas">Dashboard y reportes</button>
 </nav>
 </div>
 <div class="sidebar-pie">
@@ -515,7 +517,36 @@
 <p class="mensaje" id="mensaje-tiempo" role="status"></p>
 <div class="tiempo-total"><span>Tiempo desde el registro hasta la solución</span><strong id="tiempoResultado">—</strong><span id="tiempoNota">Selecciona una incidencia.</span></div>
 <div class="resumen-incidencia"><div class="dato"><small>Fecha y hora de registro</small><strong id="tiempoRegistro">—</strong></div><div class="dato"><small>Última asignación</small><strong id="tiempoAsignacion">—</strong></div><div class="dato"><small>Fecha y hora de solución</small><strong id="tiempoSolucion">—</strong></div><div class="dato"><small>Fecha y hora de cierre</small><strong id="tiempoCierre">—</strong></div><div class="dato dato-amplio"><small>Tiempo hasta el cierre</small><strong id="tiempoTotalCierre">—</strong></div></div>
-</section></main>
+</section>
+<section class="panel dashboard" hidden id="estadisticas">
+  <div class="cabecera-panel cabecera-flujo">
+    <div><span class="sello">Centro de análisis</span><h2>Dashboard y reportes</h2><p>Resumen actualizado de las incidencias registradas en ZYPHER.</p></div>
+    <button class="boton secundario" id="actualizarDashboard" type="button">↻ Actualizar datos</button>
+  </div>
+  <p class="mensaje" id="mensajeDashboard" role="status"></p>
+  <div class="metricas-dashboard">
+    <article class="metrica"><span class="metrica-icono azul">▦</span><div><span>Total de incidencias</span><strong id="totalDashboard">0</strong><small>Registros en el sistema</small></div></article>
+    <article class="metrica"><span class="metrica-icono ambar">◷</span><div><span>Pendientes</span><strong id="pendientesDashboard">0</strong><small>Por atender</small></div></article>
+    <article class="metrica"><span class="metrica-icono celeste">↗</span><div><span>En atención</span><strong id="atencionDashboard">0</strong><small>En proceso</small></div></article>
+    <article class="metrica"><span class="metrica-icono verde">✓</span><div><span>Resueltas y cerradas</span><strong id="resueltasDashboard">0</strong><small>Atención finalizada</small></div></article>
+  </div>
+  <div class="graficos-dashboard">
+    <article class="grafico-card">
+      <div class="grafico-cabecera"><div><h3>Incidencias por estado</h3><p>Distribución de los registros</p></div><span class="grafico-tag">ESTADOS</span></div>
+      <div class="donut-layout"><div class="donut" id="graficoEstados" role="img" aria-label="Gráfico circular de incidencias por estado"><span id="totalDonut">0</span><small>incidencias</small></div><div class="leyenda" id="leyendaEstados"></div></div>
+    </article>
+    <article class="grafico-card">
+      <div class="grafico-cabecera"><div><h3>Incidencias por categoría</h3><p>Tipos de problemas reportados</p></div><span class="grafico-tag">CATEGORÍAS</span></div>
+      <div class="barras-grafico" id="graficoTipos"></div>
+    </article>
+  </div>
+  <article class="grafico-card registros-dashboard">
+    <div class="grafico-cabecera"><div><h3>Registros recientes</h3><p>Últimas incidencias incorporadas al sistema</p></div><button class="boton secundario boton-tabla" data-vista="consulta" type="button">Ver todos</button></div>
+    <div class="tabla-contenedor"><table><thead><tr><th>Código</th><th>Fecha</th><th>Tipo</th><th>Lugar</th><th>Responsable</th><th>Estado</th></tr></thead><tbody id="filasDashboard"></tbody></table></div>
+  </article>
+  <p class="dashboard-pie">Los indicadores se calculan con la información almacenada en la base de datos ZYPHER.</p>
+</section>
+</main>
 <footer>
 <div class="footer-interior">
 <span>
