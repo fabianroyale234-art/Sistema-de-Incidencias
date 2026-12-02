@@ -1,5 +1,4 @@
 # ZYPHER | Sistema de gestión de incidencias institucionales
-IESP Simón Bolívar · Aplicaciones con Enfoque Tecnológico · Sesión 11
 
 ## 1. Instalación local (XAMPP)
 1. Copiar la carpeta del proyecto a `C:\xampp\htdocs\zypher`. `index.html` debe quedar directamente dentro de `zypher`.
