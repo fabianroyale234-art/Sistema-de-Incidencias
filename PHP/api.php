@@ -2,7 +2,8 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-// Datos de conexión de XAMPP (cambiar si MySQL usa otra clave o puerto).
+
+// Datos de conexión de XAMPP (cambiar si MySQL usa otra clave o puerto)
 $servidor = '127.0.0.1';
 $puerto = '3306';
 $base = 'zypher';
